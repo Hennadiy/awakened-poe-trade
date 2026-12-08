@@ -146,6 +146,8 @@ export function createExactStatFilters (
     enableGoodRolledFilters(ctx.filters, 0.66)
   }
 
+  applyFracturedRules(ctx.filters, item)
+
   return ctx.filters
 }
 
@@ -183,10 +185,9 @@ export function initUiModFilters (
     filterTimelessJewelKeystones(ctx)
   }
 
-  if (!item.isCorrupted && !item.isMirrored) {
-    ctx.statsByType = ctx.statsByType.filter(mod => mod.type !== ModifierType.Fractured)
-    ctx.statsByType.push(...item.statsByType.filter(mod => mod.type === ModifierType.Fractured))
-  }
+  // also for corrupted / mirrored: fractured mods are searched by default, see applyFracturedRules
+  ctx.statsByType = ctx.statsByType.filter(mod => mod.type !== ModifierType.Fractured)
+  ctx.statsByType.push(...item.statsByType.filter(mod => mod.type === ModifierType.Fractured))
 
   if (item.isVeiled) {
     ctx.statsByType = ctx.statsByType.filter(mod => mod.type !== ModifierType.Veiled)
@@ -564,6 +565,28 @@ function finalFilterTweaks (ctx: FiltersCreationContext) {
       if (!filter.hidden && filter.sources.some(source => source.modifier === mod)) {
         filter.disabled = false
       }
+    }
+  }
+
+  applyFracturedRules(ctx.filters, item)
+}
+
+/** fractured item: the fractured mods are what it's worth, by default search only by them */
+function applyFracturedRules (filters: StatFilter[], item: ParsedItem) {
+  if (
+    !item.isFractured ||
+    item.rarity === ItemRarity.Unique ||
+    item.category === ItemCategory.ClusterJewel
+  ) return
+  if (!filters.some(filter => filter.tag === FilterTag.Fractured)) return
+
+  for (const filter of filters) {
+    if (filter.not) continue
+    if (filter.tag === FilterTag.Fractured) {
+      filter.disabled = false
+      filter.hidden = undefined
+    } else {
+      filter.disabled = true
     }
   }
 }
