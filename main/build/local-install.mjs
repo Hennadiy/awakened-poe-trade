@@ -21,7 +21,7 @@
 // - Adds an "Update <PRODUCT_NAME>" Start menu shortcut, hidden (auto-update.cmd --update;
 //   update-app.cmd is the same with a console): pulls BRANCH from origin, reinstalls npm
 //   packages if they changed, then builds and installs. Hidden runs show a message on failure.
-// Log of hook runs: main/dist/local-install.log
+// Log of hook runs: main/dist/local-install-hook.log; installs: main/dist/local-install.log
 
 import child_process from 'child_process'
 import crypto from 'crypto'
@@ -116,7 +116,8 @@ function installHook () {
     '# Installed by main/build/local-install.mjs: rebuild and reinstall the app after commits',
     `[ "$(git rev-parse --abbrev-ref HEAD)" = "${BRANCH}" ] || exit 0`,
     'mkdir -p main/dist',
-    'nohup node main/build/local-install.mjs --hook >> main/dist/local-install.log 2>&1 &',
+    // not local-install.log: a running Auto-update task holds that open, and the hook would fail
+    'nohup node main/build/local-install.mjs --hook >> main/dist/local-install-hook.log 2>&1 &',
     ''
   ].join('\n')
   if (!fs.existsSync(hookFile) || fs.readFileSync(hookFile, 'utf-8') !== hook) {
@@ -320,6 +321,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // exist for Windows (no Start menu target, no start with Windows).
   const fromClaude = process.env.CLAUDECODE === '1' && !process.argv.includes('--force')
   if (fromClaude) {
+    // A running task ignores a second start: ask it to run once more instead.
+    // (If the lock is stale, the task we start below takes it over.)
+    if (fs.existsSync(LOCK_FILE)) {
+      fs.appendFileSync(LOCK_FILE, '\nrerun')
+      log('An install is running, asked it to run again when done')
+    }
     if (startAutoUpdateTask()) {
       log(`Started from Claude Code: installing via the "${AUTO_TASK}" task, in your Windows session`)
     } else {

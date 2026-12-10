@@ -43,7 +43,9 @@ registers it to start with Windows, and starts it. It uninstalls the official
 "Awakened PoE Trade" if it's there (both would start with Windows and fight over the
 hotkeys); settings in `%APPDATA%\awakened-poe-trade` are shared and kept. It also
 installs a git `post-commit` hook: every commit on the `dio-ver` branch rebuilds and
-reinstalls in the background (log: `main/dist/local-install.log`).
+reinstalls in the background (logs: `main/dist/local-install-hook.log`, and
+`main/dist/local-install.log` for the install itself). A commit made while an install
+is running makes it run once more when done.
 
 To update, run **Update Awakened POE Trade f. Dio** from the Start menu (or double-click
 `update-app.cmd`, or `npm run update-local` in `main`). It pulls the latest `dio-ver`
