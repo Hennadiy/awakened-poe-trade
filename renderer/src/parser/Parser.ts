@@ -68,6 +68,7 @@ const parsers: Array<ParserFn | { virtual: VirtualParserFn }> = [
   parseMirrored,
   parseSplit,
   parseSentinelCharge,
+  parseFacetorsLens,
   parseScryingOrb,
   parseMercenary,
   parseViscera,
@@ -138,8 +139,8 @@ export function parseClipboard (clipboard: string): Result<ParsedItem, string> {
 }
 
 function itemTextToSections (text: string) {
-  // the game puts zero-width spaces in some lines,
-  // e.g. "Trigger Level 20 <U+200B>Summon Void Spawn every 4 seconds"
+  // the game puts zero-width spaces in some lines: gem icons, and e.g.
+  // "Trigger Level 20 <U+200B>Summon Void Spawn every 4 seconds"
   const lines = text.replace(/[\u200B-\u200D\uFEFF]/g, '').split(/\r?\n/)
   if (lines[lines.length - 1] === '') {
     lines.pop()
@@ -951,6 +952,20 @@ function parseSentinelCharge (section: string[], item: ParsedItem) {
   if (section.length === 1) {
     if (section[0].startsWith(_$.SENTINEL_CHARGE)) {
       item.sentinelCharge = parseInt(section[0].slice(_$.SENTINEL_CHARGE.length), 10)
+      return 'SECTION_PARSED'
+    }
+  }
+  return 'SECTION_SKIPPED'
+}
+
+function parseFacetorsLens (section: string[], item: ParsedItem) {
+  if (item.info.refName !== "Facetor's Lens") return 'PARSER_SKIPPED'
+
+  if (section.length === 1) {
+    if (section[0].startsWith(_$.STORED_EXPERIENCE)) {
+      item.storedExperience = Number(section[0]
+        .slice(_$.STORED_EXPERIENCE.length)
+        .replaceAll(/\D/g, ''))
       return 'SECTION_PARSED'
     }
   }
