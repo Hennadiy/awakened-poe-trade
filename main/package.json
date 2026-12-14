@@ -8,6 +8,7 @@
     "package": "electron-builder build",
     "install-local": "node build/local-install.mjs",
     "update-local": "node build/local-install.mjs --update",
+    "update-upstream": "node build/local-install.mjs --upstream",
     "postinstall": "patch-package --patch-dir build"
   },
   "author": {

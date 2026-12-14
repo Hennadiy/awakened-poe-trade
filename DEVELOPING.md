@@ -49,8 +49,16 @@ is running makes it run once more when done.
 
 To update, run **Update Awakened POE Trade f. Dio** from the Start menu (or double-click
 `update-app.cmd`, or `npm run update-local` in `main`). It pulls the latest `dio-ver`
-from GitHub (fast-forward only), runs `npm ci` where `package-lock.json` changed, then
+from GitHub (fast-forward only), reinstalls npm packages where they changed, then
 rebuilds, reinstalls and restarts the app. With nothing new to pull it just reinstalls.
+
+To take SnosMe's latest release, double-click `update-upstream.cmd` (or
+`npm run update-upstream` in `main`). It pulls `dio-ver` from GitHub, fetches
+`upstream/master` (his releases) and merges it into `dio-ver` (needs a clean working tree),
+reinstalls npm packages where they changed, rebuilds, reinstalls and restarts the app, then
+pushes `dio-ver`. If the merge has conflicts it aborts it, changes nothing and lists the
+files: merge by hand with `git merge upstream/master`. If the build fails, the merge stays
+a local, unpushed commit.
 
 Installing from a Claude Code session in the Claude desktop app doesn't work: its
 commands run isolated, so files and registry entries they write outside the repo are
